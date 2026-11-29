@@ -236,6 +236,7 @@ def _round_clone(tmp, bare, name):
                    check=True)
     shutil.copytree(work / "state" / "data", work / "data")
     (work / "logs").mkdir()
+    shutil.copytree(ROOT / ".github" / "scripts", work / ".github" / "scripts")
     return work
 
 
