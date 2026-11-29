@@ -67,34 +67,32 @@ jobs:
       - name: Noodstop vlak voor het handelen opnieuw lezen
         # 9.3: een noodstop die tijdens het ophalen werd gezet (werkflow Noodstop of Jarvis) telt meteen mee.
         run: |
-          if ! git -C state fetch -q --depth 1 origin paper-data 2>/dev/null; then
+          if bash .github/scripts/kill-probe.sh; then
+            [ -f KILL ] && echo "Noodstop staat aan: deze ronde plaatst geen orders" || true
+          else
             echo "Waarschuwing: opgeslagen stand niet bereikbaar; noodstop van het ophalen geldt"
-          elif git -C state cat-file -e FETCH_HEAD:KILL 2>/dev/null; then
-            git -C state show FETCH_HEAD:KILL > KILL
-            echo "Noodstop staat aan: deze ronde plaatst geen orders"
           fi
 
       - name: Paper-ronde
         # 9.3: tijdens de ronde kijkt een wachter elke 5 seconden of er een noodstop is gezet. De risicocheck
         # leest KILL vóór elke order opnieuw, dus een noodstop telt binnen enkele seconden mee.
+        # 9.4: met de variabele FAIL_CLOSED=aan haalt de risicocheck vóór elke order zelf de actuele status op
+        # (kill-probe.sh); lukt dat niet, dan een technische veiligheidspauze: geen orders, niets verkocht.
+        env:
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          JPLH_FAIL_CLOSED: ${{ vars.FAIL_CLOSED == 'aan' && '1' || '' }}
+          JPLH_KILL_PROBE: bash .github/scripts/kill-probe.sh
         run: |
-          (
-            while sleep 5; do
-              if git -C state fetch -q --depth 1 origin paper-data 2>/dev/null && git -C state cat-file -e FETCH_HEAD:KILL 2>/dev/null; then
-                git -C state show FETCH_HEAD:KILL > KILL.tmp && mv KILL.tmp KILL
-              fi
-            done
-          ) &
+          ( while sleep 5; do bash .github/scripts/kill-probe.sh || true; done ) &
           wachter=$!
           rc=0
           jplh run || rc=$?
           kill "$wachter" 2>/dev/null || true
           wait "$wachter" 2>/dev/null || true
           [ -f KILL ] && echo "Noodstop stond aan tijdens of na de ronde"
+          [ "$JPLH_FAIL_CLOSED" = 1 ] && echo "Fail-closed: aan" || echo "Fail-closed: uit (variabele FAIL_CLOSED niet 'aan')"
           exit "$rc"
-        env:
-          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
-          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
 
       - name: Stand bewaren
         run: |

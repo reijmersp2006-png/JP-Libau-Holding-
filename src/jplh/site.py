@@ -263,7 +263,7 @@ def build_state(config: HoldingConfig, desks: dict[str, Desk], market: Store, ho
     state = {
         "lab": lab, "market_weather": weather, "vix": vix and vix["price"],
         "generated_at": now.isoformat(), "name": config.name, "mode": config.mode, "demo": demo,
-        "kill": (home / "KILL").exists(), "days_active": days,
+        "kill": (home / "KILL").exists(), "days_active": days, "safety": safety_state(home, now),
         "limits": {"max_drawdown_pct": config.risk.max_drawdown_pct,
                    "daily_loss_limit_pct": config.risk.daily_loss_limit_pct},
         "total": total, "desks": states, "feed": feed[:60],
@@ -314,3 +314,27 @@ def build_overmind(state: dict, config: HoldingConfig, desks: dict[str, Desk], m
         if problems is not None:
             problems.append(f"overmind: {type(e).__name__}: {e}")
         return None
+
+
+def safety_state(home: Path, now: datetime) -> dict:
+    """9.4: handmatige noodstop en technische veiligheidspauze apart, voor het Command Center."""
+    import os
+    last = None
+    log = home / "logs" / "veiligheid.jsonl"
+    if log.is_file():
+        lines = [ln for ln in log.read_text(encoding="utf-8").splitlines() if ln.strip()]
+        if lines:
+            try:
+                last = json.loads(lines[-1])
+            except ValueError:
+                last = None
+    recent = False
+    if last:
+        try:
+            recent = (now - datetime.fromisoformat(last["ts"])).total_seconds() < 2 * 3600
+        except (KeyError, ValueError, TypeError):
+            recent = False
+    return {"fail_closed": os.environ.get("JPLH_FAIL_CLOSED") == "1", "manual_stop": (home / "KILL").exists(),
+            "technical_pause_recent": recent, "last_technical_pause": last and {"ts": last.get("ts"),
+                                                                               "reden": last.get("reden")}}
+
