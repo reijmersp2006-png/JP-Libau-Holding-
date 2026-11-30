@@ -1,1 +1,2 @@
 {"ts": "2026-11-30T16:39:17.184899+00:00", "kind": "weekreport", "desk": "metals", "week_return": 4.182957318565883e-05, "trades": 0, "reviewed": 0, "best": null, "worst": null, "adjustments": {}, "reason": "weekrapport: Week 30-11: potje +0,01 euro (+0,0%), 0 trades; nog geen afgeronde trades om van te leren"}
+{"ts": "2026-11-30T17:39:33.805813+00:00", "kind": "selection", "desk": "metals", "selection": {"GC=F": "koop_en_houd", "SI=F": "koop_en_houd"}, "changes": [], "reason": "weekkeuze strategieën: geen wijzigingen"}
