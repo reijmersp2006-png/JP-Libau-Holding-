@@ -1,1 +1,2 @@
 {"ts": "2026-12-07T17:12:33.289059+00:00", "kind": "weekreport", "desk": "crypto", "week_return": 0.0, "trades": 0, "reviewed": 0, "best": null, "worst": null, "adjustments": {}, "reason": "weekrapport: Week 07-12: potje +0,00 euro (+0,0%), 0 trades; nog geen afgeronde trades om van te leren"}
+{"ts": "2026-12-07T18:12:41.195157+00:00", "kind": "selection", "desk": "crypto", "selection": {"BTC-EUR": "koop_en_houd", "ETH-EUR": "koop_en_houd", "SOL-EUR": "koop_en_houd", "XRP-EUR": "koop_en_houd"}, "changes": [], "reason": "weekkeuze strategieën: geen wijzigingen"}
