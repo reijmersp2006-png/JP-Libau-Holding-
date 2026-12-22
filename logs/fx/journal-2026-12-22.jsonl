@@ -1,0 +1,2 @@
+{"ts": "2026-12-22T08:54:32.869886+00:00", "kind": "selection", "desk": "fx", "selection": {"EURUSD=X": "koop_en_houd", "EURGBP=X": "koop_en_houd", "EURJPY=X": "koop_en_houd", "EURCHF=X": "koop_en_houd"}, "changes": [], "reason": "weekkeuze strategieën: geen wijzigingen"}
+{"ts": "2026-12-22T08:54:32.869886+00:00", "kind": "weekreport", "desk": "fx", "week_return": 0.0031837260552216584, "trades": 0, "reviewed": 0, "best": null, "worst": null, "adjustments": {}, "reason": "weekrapport: Week 22-12: potje +0,47 euro (+0,3%), 0 trades; nog geen afgeronde trades om van te leren"}
